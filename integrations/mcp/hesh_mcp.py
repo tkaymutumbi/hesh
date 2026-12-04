@@ -93,7 +93,8 @@ class Backend:
         self.autostart = autostart
         self.client = "AI"
         runtime = os.environ.get("XDG_RUNTIME_DIR", f"/run/user/{os.getuid()}")
-        self.path = str(Path(runtime) / "hesh-control")
+        instance = os.environ.get("HESH_INSTANCE", "")
+        self.path = str(Path(runtime) / ("hesh-control" + (f"-{instance}" if instance else "")))
 
     def connect(self):
         connection = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
@@ -377,5 +378,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--binary", help="Hesh executable to start when needed")
     parser.add_argument("--no-autostart", action="store_true")
+    parser.add_argument("--agent", action="store_true", help="use the headless agent instance: nothing opens on screen and it works on any workspace")
     args = parser.parse_args()
+    if args.agent:
+        os.environ["HESH_INSTANCE"] = "agent"
     Server(Backend(args.binary, not args.no_autostart)).serve()

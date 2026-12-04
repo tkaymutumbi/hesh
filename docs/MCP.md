@@ -23,6 +23,22 @@ The server supports the MCP initialization protocol versions 2024-11-05,
 2025-03-26, 2025-06-18 and 2025-11-25 over
 [newline-delimited stdio JSON-RPC](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports).
 
+## Background use: nothing on screen, any workspace
+
+Register a second MCP server with `--agent` and agents get their own headless
+Hesh. It renders pages offscreen, so no window opens, your focus and workspace
+never move, and screenshots, inspect, interact, eval and console all work while
+you are on another workspace.
+
+```bash
+claude mcp add --scope user --transport stdio hesh-bg -- python3 /path/to/hesh/integrations/mcp/hesh_mcp.py --binary /path/to/hesh/build/hesh --agent
+```
+
+The agent instance is separate from yours: its own socket, devices and browser
+data (`hesh --agent list`, `hesh --agent new ...`, `hesh --agent shot ...` use it
+from the command line too). Use the normal `hesh` server when you want to watch
+a device on screen. Devices do not move between the two.
+
 ## Tools
 
 | Tool | What it does |

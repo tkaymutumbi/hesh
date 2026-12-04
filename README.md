@@ -14,7 +14,7 @@ hesh rm my -y                                   # close and delete, wiping its d
 hesh help
 ```
 
-The service starts itself on first use. Agents use the same service through
+The service starts itself on first use. Add `--agent` (for example `hesh --agent new ...`) to use a separate headless service that renders offscreen: nothing opens on screen and it works from any workspace. Agents use a service through
 `integrations/mcp/hesh_mcp.py` (see `docs/MCP.md`). Mango and Hyprland window
 rules that float device windows live in `config/`.
 

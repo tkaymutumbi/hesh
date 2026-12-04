@@ -58,7 +58,10 @@ void done(const QString& what) { out(green(QStringLiteral("✔ ")) + what); }
 
 QString controlSocketPath()
 {
-    return QStandardPaths::writableLocation(QStandardPaths::RuntimeLocation) + QStringLiteral("/hesh-control");
+    // A named instance (HESH_INSTANCE) is a separate service with its own socket.
+    const QString instance = qEnvironmentVariable("HESH_INSTANCE");
+    return QStandardPaths::writableLocation(QStandardPaths::RuntimeLocation) + QStringLiteral("/hesh-control")
+        + (instance.isEmpty() ? QString() : QStringLiteral("-") + instance);
 }
 
 // One request, one reply. Empty object means the backend is not reachable.

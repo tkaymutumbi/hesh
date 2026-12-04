@@ -22,8 +22,11 @@
 
 static QString controlSocketPath()
 {
+    // A named instance (HESH_INSTANCE, e.g. "agent") is a separate service with its own
+    // socket, lock, settings and data, so it never touches the user's own devices.
+    const QString instance = qEnvironmentVariable("HESH_INSTANCE");
     return QStandardPaths::writableLocation(QStandardPaths::RuntimeLocation)
-        + QStringLiteral("/hesh-control");
+        + QStringLiteral("/hesh-control") + (instance.isEmpty() ? QString() : QStringLiteral("-") + instance);
 }
 
 static int sendControl(const QJsonObject& request)
@@ -58,8 +61,26 @@ static int sendControl(const QJsonObject& request)
 #include "web/DesktopBrowsers.hpp"
 #include "web/WebDevice.hpp"
 
+// "--agent" (or "--instance <name>") selects a separate headless service that renders
+// offscreen, so an agent can use pages and take screenshots on any workspace without
+// opening a window or moving the user's view. The flag is consumed here.
+static void selectInstance(int& argc, char* argv[])
+{
+    for (int i = 1; i < argc; ++i) {
+        const QByteArray arg(argv[i]);
+        int remove = 0;
+        if (arg == "--agent") { qputenv("HESH_INSTANCE", "agent"); remove = 1; }
+        else if (arg == "--instance" && i + 1 < argc) { qputenv("HESH_INSTANCE", argv[i + 1]); remove = 2; }
+        if (!remove) continue;
+        for (int j = i; j + remove < argc; ++j) argv[j] = argv[j + remove];
+        argc -= remove;
+        --i;
+    }
+}
+
 int main(int argc, char* argv[])
 {
+    selectInstance(argc, argv);
     // The hesh command line never initializes Chromium or creates a window.
     if (Hesh::isCliCommand(argc, argv)) return Hesh::runCli(argc, argv);
     // Control clients never initialize Chromium or create a window.
@@ -76,7 +97,10 @@ int main(int argc, char* argv[])
     // Set the identity first: QSettings resolves the preference file from these
     // names, and the stored Chromium flags have to be read before WebEngine
     // starts.
-    QCoreApplication::setApplicationName(QStringLiteral("Hesh"));
+    const QString instance = qEnvironmentVariable("HESH_INSTANCE");
+    if (instance == QStringLiteral("agent") && qEnvironmentVariableIsEmpty("QT_QPA_PLATFORM"))
+        qputenv("QT_QPA_PLATFORM", "offscreen");
+    QCoreApplication::setApplicationName(instance.isEmpty() ? QStringLiteral("Hesh") : QStringLiteral("Hesh-") + instance);
     QCoreApplication::setOrganizationName(QStringLiteral("Hesh"));
     QCoreApplication::setApplicationVersion(QStringLiteral(HESH_VERSION));
 
@@ -103,6 +127,7 @@ int main(int argc, char* argv[])
     };
     appendFlags(Hesh::storedExtraChromiumFlags());
     appendFlags(QString::fromLocal8Bit(qgetenv("QTWEBENGINE_CHROMIUM_FLAGS")));
+    if (qgetenv("QT_QPA_PLATFORM") == "offscreen") appendFlags(QStringLiteral("--disable-gpu"));
     for (const auto* flag : {"--disable-background-timer-throttling",
                              "--disable-backgrounding-occluded-windows",
                              "--disable-renderer-backgrounding"}) {

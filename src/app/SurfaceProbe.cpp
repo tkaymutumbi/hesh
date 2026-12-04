@@ -11,7 +11,7 @@ namespace Hesh {
 SurfaceProbe::SurfaceProbe(QObject* parent) : QObject(parent) {
     const QByteArray signature = qgetenv("HYPRLAND_INSTANCE_SIGNATURE");
     if (signature.isEmpty()) {
-        watchMango();
+        if (qEnvironmentVariableIsEmpty("HESH_INSTANCE")) watchMango();
         return;
     }
     const QString runtime = qEnvironmentVariable("XDG_RUNTIME_DIR");
