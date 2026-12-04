@@ -1,14 +1,25 @@
 # Hesh
 
-Hesh is a lightweight Linux desktop environment for developing and testing web
-devices, with a future path to real Android virtual devices. It is a native
-Qt 6 application: QML owns presentation, modern C++ owns application state, the
-device lifecycle, and persistence.
+Hesh is a headless device tool for Linux. There is no main window: a small
+background service owns the devices, and you (or an AI agent over MCP) drive it
+with the `hesh` command. Every device is one floating window at actual size
+(1 CSS pixel per logical pixel) that the compositor can place and move.
 
-Every web device is a real embedded Chromium profile with its own cookies, local
-storage, IndexedDB, and disk cache, previewed at a logical viewport size and
-device pixel ratio. Devices can be previewed in the main workspace or opened as
-independent windows the compositor can tile and move.
+```bash
+hesh new "My app" localhost:3000 -p "Pixel 7"   # create and open a device window
+hesh list                                       # devices and status
+hesh open my                                    # focus a window (name or id prefix)
+hesh shot my -o /tmp/my.png                     # screenshot the page
+hesh rm my -y                                   # close and delete, wiping its data
+hesh help
+```
+
+The service starts itself on first use. Agents use the same service through
+`integrations/mcp/hesh_mcp.py` (see `docs/MCP.md`). Mango and Hyprland window
+rules that float device windows live in `config/`.
+
+Every web device is a real Chromium profile with its own cookies, local storage,
+IndexedDB, and disk cache.
 
 Current version: **0.1.6** (pre-release)
 
@@ -16,7 +27,7 @@ Current version: **0.1.6** (pre-release)
 
 Working today:
 
-- Frameless Qt Quick desktop window with a custom dark developer-tool theme
+- `hesh` command line (list, new, open, rm, reload, shot, ...) over the control socket
 - Web devices with built-in viewport profiles: Pixel 7, Pixel 8, iPhone 14,
   Galaxy S24, iPad, Desktop, and a Custom profile
 - Embedded Qt WebEngine preview with explicit states: animated loading with
@@ -30,10 +41,6 @@ Working today:
 - Device lifecycle: start/stop per device, with run state persisted per device
 - Per-device accent (six presets or "Follow App Accent") and per-device web
   content theme (System or Dark)
-- Confirmed per-device **Clear Data** and **Remove Device** actions
-- Drag-to-reorder devices in the sidebar, persisted with the device records
-- Settings dialog (Devices, Preview, Appearance, Storage, Advanced) that applies
-  immediately and persists through `QSettings`
 - Local MCP server for Codex and Claude with device control, compact page inspection, batched actions and persistent agent memory
 - Saved logins backed by the Linux desktop keyring, with matching-origin fill and AI activity/pause overlays
 - Core model coverage in `tests/device_tests.cpp`, run through CTest

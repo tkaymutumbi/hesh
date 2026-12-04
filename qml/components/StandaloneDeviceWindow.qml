@@ -45,6 +45,10 @@ Window {
     readonly property real availableScreenHeight: Screen.desktopAvailableHeight > 0
                                                   ? Screen.desktopAvailableHeight : 675
     readonly property real workAreaVerticalMargin: 64
+    // Largest size that is not bigger than 1:1 and still fits the work area.
+    // The window is sized to exactly this scaled viewport, so the page fills it
+    // with no side bars; a compositor that clamps a taller window would make
+    // the page shrink inside it instead.
     readonly property real initialPresentationScale: root.device
                                                      ? Math.min(1.0,
                                                                 Math.max(1, root.availableScreenWidth - 32) / root.viewportWidth,
@@ -54,7 +58,6 @@ Window {
     signal closedByUser(string id)
     signal deviceUnavailable(string id)
     signal focusChanged(string id, bool focused)
-    signal mainWindowRequested(string id)
 
     visible: false
     flags: Qt.Window | Qt.FramelessWindowHint
@@ -165,8 +168,7 @@ Window {
         }
     }
 
-    // A standalone device has no DeviceWorkspace, so provide the same browser
-    // shortcuts here. Ctrl+Shift+R bypasses the profile disk cache.
+    // Browser shortcuts for the device window. Ctrl+Shift+R bypasses the profile disk cache.
     Shortcut {
         sequence: "Ctrl+R"
         context: Qt.WindowShortcut
@@ -350,7 +352,6 @@ Window {
             onBackRequested: if (browserLoader.item) browserLoader.item.goBack()
             onForwardRequested: if (browserLoader.item) browserLoader.item.goForward()
             onOpenBrowserRequested: (url) => Qt.openUrlExternally(url)
-            onMainWindowRequested: root.mainWindowRequested(root.deviceId)
             onCloseRequested: root.close()
         }
     }

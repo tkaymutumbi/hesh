@@ -21,7 +21,6 @@ Popup {
     signal backRequested()
     signal forwardRequested()
     signal openBrowserRequested(string url)
-    signal mainWindowRequested()
     signal closeRequested()
 
     width: 190
@@ -289,33 +288,6 @@ Popup {
                 onClicked: {
                     root.openBrowserRequested(root.device ? root.device.url : "")
                     root.close()
-                }
-            }
-        }
-
-        Rectangle {
-            Layout.fillWidth: true
-            Layout.preferredHeight: 30
-            radius: 5
-            color: mainWindowMouse.containsMouse ? Theme.panelSoft : "transparent"
-
-            Text {
-                anchors.left: parent.left
-                anchors.leftMargin: 9
-                anchors.verticalCenter: parent.verticalCenter
-                text: "Main Window"
-                color: Theme.text
-                font.pixelSize: 12
-            }
-
-            MouseArea {
-                id: mainWindowMouse
-                anchors.fill: parent
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
-                onClicked: {
-                    root.close()
-                    root.mainWindowRequested()
                 }
             }
         }

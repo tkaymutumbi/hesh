@@ -17,6 +17,7 @@ signals:
     // Qt gets no visibility event for that, so web surfaces need this nudge.
     void desktopChanged();
 private:
+    void watchMango();
     QLocalSocket m_events;
     QByteArray m_buffer;
 };

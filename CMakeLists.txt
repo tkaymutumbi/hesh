@@ -55,6 +55,8 @@ target_link_libraries(hesh_core
 
 qt_add_executable(hesh
     src/main.cpp
+    src/cli/Cli.cpp
+    src/cli/Cli.hpp
     src/automation/Automation.cpp
     src/app/SurfaceProbe.cpp
     src/app/SurfaceProbe.hpp
@@ -93,29 +95,16 @@ qt_add_qml_module(hesh
         qml/components/BrowserPopupWindow.qml
         qml/dialogs/ApplicationsWindow.qml
         qml/components/AgentMenuActions.qml
-        qml/components/AndroidPanel.qml
         qml/components/PhoneMenu.qml
         qml/components/AppButton.qml
         qml/components/BlackFrameGuard.qml
-        qml/components/AccentPicker.qml
         qml/components/DeviceFrame.qml
         qml/components/StandaloneDeviceWindow.qml
         qml/components/StandaloneContextMenu.qml
-        qml/components/DeviceContextMenu.qml
-        qml/components/DeviceListItem.qml
-        qml/components/DeviceToolbarMenu.qml
-        qml/components/EmptyState.qml
         qml/components/IconButton.qml
-        qml/components/Sidebar.qml
         qml/components/SettingSwitch.qml
-        qml/components/SettingsGlyph.qml
-        qml/components/StatusBadge.qml
         qml/components/SurfaceKeepAlive.qml
-        qml/dialogs/ClearDeviceDataDialog.qml
         qml/dialogs/LoginsWindow.qml
-        qml/dialogs/CreateDeviceDialog.qml
-        qml/dialogs/SettingsDialog.qml
-        qml/pages/DeviceWorkspace.qml
         qml/theme/Theme.qml
     RESOURCES
         qml/theme/qmldir

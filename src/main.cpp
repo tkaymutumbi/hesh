@@ -18,6 +18,7 @@
 #include <QUuid>
 #include "automation/Automation.hpp"
 #include "android/AndroidDevice.hpp"
+#include "cli/Cli.hpp"
 
 static QString controlSocketPath()
 {
@@ -59,6 +60,8 @@ static int sendControl(const QJsonObject& request)
 
 int main(int argc, char* argv[])
 {
+    // The hesh command line never initializes Chromium or creates a window.
+    if (Hesh::isCliCommand(argc, argv)) return Hesh::runCli(argc, argv);
     // Control clients never initialize Chromium or create a window.
     if (argc >= 3 && QString::fromLocal8Bit(argv[1]) == QStringLiteral("--control")) {
         QCoreApplication client(argc, argv);
@@ -275,9 +278,9 @@ int main(int argc, char* argv[])
                     reply.insert("devices", devices);
                     reply.insert("profiles", QJsonArray::fromVariantList(manager->availableProfiles()));
                 } else if (action == "show" || action == "background" || action == "logins" || action == "applications") {
+                    // There is no main window any more; show/background just confirm the service is up.
                     if (action == "applications") QMetaObject::invokeMethod(root, "showApplications", Q_ARG(QVariant, id));
                     else if (action == "logins") QMetaObject::invokeMethod(root, "showLogins", Q_ARG(QVariant, id));
-                    else QMetaObject::invokeMethod(root, action == "show" ? "showMainWindow" : "enableBackground");
                 } else if (action == "create" && request.value("type").toString() == "android") {
                     const auto name = request.value("name").toString().trimmed();
                     const auto serial = request.value("serial").toString().trimmed();
