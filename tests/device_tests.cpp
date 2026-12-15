@@ -22,6 +22,7 @@ private slots:
     void createWebDevice();
     void startingRunningDevicePreservesPage();
     void navigationPersistsWithoutReload();
+    void navigationBurstPersists();
     void removeDevice();
     void clearDeviceData();
     void clearAllDeviceData();
@@ -96,6 +97,25 @@ void DeviceTests::navigationPersistsWithoutReload()
     auto* device = qobject_cast<WebDevice*>(restored.deviceById(id));
     QVERIFY(device);
     QCOMPARE(device->url(), "https://example.com/other");
+}
+
+void DeviceTests::navigationBurstPersists()
+{
+    QTemporaryDir directory;
+    Settings settings("HeshTests", "Burst", directory.filePath("settings.ini"));
+    DeviceManager manager(&settings);
+    auto* device = manager.createWebDevice("Browser", "Desktop", "https://example.com");
+    for (int i = 0; i < 100; ++i)
+        device->rememberUrl(QStringLiteral("https://example.com/%1").arg(i));
+    // The UI sees the latest address immediately, without a disk write per redirect.
+    QCOMPARE(device->url(), "https://example.com/99");
+    QCOMPARE(settings.loadDevices().first().url, "https://example.com");
+    QTRY_COMPARE(settings.loadDevices().first().url, "https://example.com/99");
+    // Explicit lifecycle actions flush pending navigation too.
+    device->rememberUrl("https://example.com/final");
+    manager.stopDevice(device->id());
+    QCOMPARE(settings.loadDevices().first().url, "https://example.com/final");
+    QCOMPARE(settings.loadDevices().first().running, false);
 }
 
 void DeviceTests::removeDevice()

@@ -15,7 +15,7 @@ Window {
     property var device: null
     property var manager: null
     property string deviceId: ""
-    // Latched off while the main window tears this host down, and while a
+    // Latched off while the controller tears this host down, and while a
     // clear-data wipe is pending.
     property bool browserSurfaceReleased: false
     readonly property bool browserSurfaceActive: browserLoader.active
@@ -384,25 +384,28 @@ Window {
 
         SurfaceKeepAlive { running: devToolsWindow.visible }
 
-        WebEngineView {
-            id: standaloneDevTools
+        Loader {
+            id: devToolsLoader
             anchors.fill: parent
-            inspectedView: devToolsWindow.inspected
-            backgroundColor: Theme.panelRaised
-            onLoadingChanged: function(loadRequest) {
-                if (loadRequest.status === WebEngineView.LoadSucceededStatus) {
-                    devToolsThemeTimer.attempts = 0
-                    devToolsThemeTimer.restart()
+            active: root.devToolsOpen && devToolsWindow.inspected !== null
+            sourceComponent: WebEngineView {
+                inspectedView: devToolsWindow.inspected
+                backgroundColor: Theme.panelRaised
+                onLoadingChanged: function(loadRequest) {
+                    if (loadRequest.status === WebEngineView.LoadSucceededStatus) {
+                        devToolsThemeTimer.attempts = 0
+                        devToolsThemeTimer.restart()
+                    }
                 }
             }
         }
 
         BlackFrameGuard {
-            target: standaloneDevTools
+            target: devToolsLoader.item
             running: devToolsWindow.visible
             onWake: function(strikes) {
-                standaloneDevTools.lifecycleState = WebEngineView.LifecycleState.Active
-                standaloneDevTools.zoomFactor = standaloneDevTools.zoomFactor === 1.0 ? 1.001 : 1.0
+                devToolsLoader.item.lifecycleState = WebEngineView.LifecycleState.Active
+                devToolsLoader.item.zoomFactor = devToolsLoader.item.zoomFactor === 1.0 ? 1.001 : 1.0
             }
         }
 
@@ -414,11 +417,11 @@ Window {
             interval: 150
             repeat: true
             onTriggered: {
-                if (!devToolsWindow.visible || !browserLoader.item || ++attempts > 12) {
+                if (!devToolsWindow.visible || !browserLoader.item || !devToolsLoader.item || ++attempts > 12) {
                     stop()
                     return
                 }
-                standaloneDevTools.runJavaScript(browserLoader.item.devToolsDarkThemeScript)
+                devToolsLoader.item.runJavaScript(browserLoader.item.devToolsDarkThemeScript)
             }
         }
     }

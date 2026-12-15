@@ -46,7 +46,23 @@ with tempfile.TemporaryDirectory(prefix="hesh-control-test-") as temporary:
             second = subprocess.run([binary, "--background"], env=env, capture_output=True, timeout=10)
             assert second.returncode == 0
             assert control(action="list")[1]["devices"][0]["url"] == "http://localhost:10"
-            print("Control smoke test passed: create, list, start/stop, URL validation, singleton backend")
+            # Multiple standalone hosts can open and an existing host is reused.
+            ids = [device_id]
+            for i in range(2):
+                code, created = control(action="create", name=f"Window {i}", profile="Desktop", url="http://localhost:9")
+                assert code == 0, created
+                ids.append(created["id"])
+            for opened_id in ids:
+                assert control(action="preview", id=opened_id)[0] == 0
+            for _ in range(50):
+                devices = control(action="list")[1]["devices"]
+                if all(d["presentation"] == "standalone window" for d in devices):
+                    break
+                time.sleep(0.1)
+            assert all(d["presentation"] == "standalone window" for d in devices), devices
+            assert control(action="preview", id=device_id)[0] == 0
+            assert len(control(action="list")[1]["devices"]) == 3
+            print("Control smoke test passed: lifecycle, URL validation, singleton, three standalone devices, reopen")
         finally:
             backend.terminate()
             backend.wait(timeout=10)

@@ -58,6 +58,7 @@ class DeviceManager final : public QObject
 
 public:
     explicit DeviceManager(Settings* settings, QObject* parent = nullptr);
+    ~DeviceManager() override;
 
     QAbstractListModel* devices();
     Device* selectedDevice() const;
@@ -116,7 +117,8 @@ private:
     bool m_qrBusy = false;
     void load();
     void addDevice(Device* device, bool select);
-    void persist() const;
+    void persist();
+    QTimer m_persistTimer;
     Device* findById(const QString& id) const;
     void setSelectedDevice(Device* device);
 

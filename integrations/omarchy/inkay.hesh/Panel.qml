@@ -353,7 +353,6 @@ Panel {
                 Item { Layout.fillWidth: true }
                 Btn { visible: root.on; reload: true; tip: "Refresh devices"; onClicked: root.hostWidget.refresh() }
                 Btn { visible: root.on; text: root.creating ? "×" : "+"; tip: root.creating ? "Cancel" : "New device"; onClicked: root.creating = !root.creating }
-                Btn { visible: root.on; text: "Open app ↗"; kind: "primary"; onClicked: { root.run("show"); root.close() } }
                 Btn { visible: root.on; text: "⏻"; kind: "danger"; tip: "Shut down Hesh"; onClicked: { root.creating = false; root.editingId = ""; root.hostWidget.powerOff() } }
             }
 

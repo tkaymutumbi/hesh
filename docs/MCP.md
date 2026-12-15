@@ -43,7 +43,7 @@ a device on screen. Devices do not move between the two.
 
 | Tool | What it does |
 | --- | --- |
-| `hesh_devices` | List devices and profiles; read device context/presentation; create, preview, navigate, rename, reload, start or stop devices; show the main app or Applications launcher; `screenshot` a web device; `clear` or `delete` a device (both need `confirm: true`) |
+| `hesh_devices` | List devices and profiles; read device context/presentation; create, preview, navigate, rename, reload, start or stop devices; open the Applications launcher; `screenshot` a web device; `clear` or `delete` a device (both need `confirm: true`) |
 | `hesh_inspect` | Read current URL, title, visible page text and controls with unique CSS selectors; open a preview and wait for readiness when needed |
 | `hesh_interact` | Batch up to 30 clicks, fills, focus, scroll or file-upload actions and return a fresh snapshot |
 | `hesh_console` | Read a web device's page console (log, warn, error and uncaught errors). Buffered per device (500 messages) from page load, with or without an agent session, so it can be read in the background after the fact. Filter by `level`, regex `pattern`, `since`, `limit`; `clear` empties it |
@@ -121,7 +121,7 @@ Device lists include presentation too. Copying a prompt omits any URL user-info.
 
 ## Saved logins
 
-Logins open in their own window (from the titlebar button or a device's menu), so a standalone device never pulls the main window forward. Turn on **Only me** for an account to hide it from agents entirely. Agents can fill and save ordinary accounts but cannot delete any, nor touch private ones.
+Logins open in a utility window from a device's menu. Turn on **Only me** for an account to hide it from agents entirely. Agents can fill and save ordinary accounts but cannot delete any, nor touch private ones.
 
 Open **Logins** in Hesh's titlebar. Enter an HTTPS site, email/username and
 password, then choose **Save**. Select a saved account to fill or delete it.

@@ -1,3 +1,7 @@
+> Current interface: Hesh is CLI-only, with an invisible controller and standalone
+> device windows. References below to the embedded workspace, sidebar or main
+> application window describe the former interface and are historical.
+
 # Hesh architecture
 
 This document describes Hesh **0.1.6**.

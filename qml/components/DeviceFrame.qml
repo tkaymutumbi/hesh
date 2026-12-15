@@ -317,11 +317,11 @@ Item {
 
     function applyDevToolsDarkTheme() {
         if (!root.showDevTools || root.devToolsThemeApplied
-                || devToolsView.loading || devToolsView.url.toString() === "") {
+                || !devToolsLoader.item || devToolsLoader.item.loading || devToolsLoader.item.url.toString() === "") {
             return
         }
 
-        devToolsView.runJavaScript(root.devToolsDarkThemeScript)
+        devToolsLoader.item.runJavaScript(root.devToolsDarkThemeScript)
         // No result callback: Qt WebEngine delivers it through the QML engine
         // and can do so after the view is torn down, which segfaults in
         // QJSEngine::create. The script is idempotent, so the retry timer runs
@@ -1260,25 +1260,28 @@ Item {
             onClicked: root.showDevTools = false
         }
 
-        WebEngineView {
-            id: devToolsView
+        Loader {
+            id: devToolsLoader
+            active: root.showDevTools
             anchors.top: parent.top
             anchors.topMargin: 34
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.bottom: parent.bottom
-            // Qt warns that leaving an invisible DevTools view attached can
-            // expose debug information (including the "width × height" resize
-            // overlay) in the inspected page.
-            inspectedView: root.showDevTools ? webView : null
-            backgroundColor: Theme.panelRaised
-            onLoadingChanged: function(loadRequest) {
-                if (loadRequest.status === WebEngineView.LoadStartedStatus) {
-                    root.devToolsThemeApplied = false
-                    root.devToolsThemeAttempts = 0
-                } else if (loadRequest.status === WebEngineView.LoadSucceededStatus) {
-                    devToolsThemeTimer.restart()
-                    root.applyDevToolsDarkTheme()
+            sourceComponent: WebEngineView {
+                // Qt warns that leaving an invisible DevTools view attached can
+                // expose debug information (including the "width × height" resize
+                // overlay) in the inspected page.
+                inspectedView: root.showDevTools ? webView : null
+                backgroundColor: Theme.panelRaised
+                onLoadingChanged: function(loadRequest) {
+                    if (loadRequest.status === WebEngineView.LoadStartedStatus) {
+                        root.devToolsThemeApplied = false
+                        root.devToolsThemeAttempts = 0
+                    } else if (loadRequest.status === WebEngineView.LoadSucceededStatus) {
+                        devToolsThemeTimer.restart()
+                        root.applyDevToolsDarkTheme()
+                    }
                 }
             }
         }

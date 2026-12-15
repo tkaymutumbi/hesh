@@ -119,7 +119,15 @@ DeviceManager::DeviceManager(Settings* settings, QObject* parent)
     , m_model(this)
     , m_settings(settings)
 {
+    m_persistTimer.setSingleShot(true);
+    m_persistTimer.setInterval(100);
+    connect(&m_persistTimer, &QTimer::timeout, this, &DeviceManager::persist);
     load();
+}
+
+DeviceManager::~DeviceManager()
+{
+    if (m_persistTimer.isActive()) persist();
 }
 
 QAbstractListModel* DeviceManager::devices()
@@ -321,6 +329,7 @@ void DeviceManager::setDeviceAccent(const QString& id, const QString& accentName
     // emits dataChanged, which persists the device list.
     if (auto* device = findById(id)) {
         device->setAccentName(accentName);
+        persist();
     }
 }
 
@@ -351,6 +360,7 @@ bool DeviceManager::setDeviceProfile(const QString& id, const QString& profileNa
     for (const auto& profile : DeviceProfile::catalog()) {
         if (profile.name != profileName) continue;
         device->setProfile(profile);
+        persist();
         return true;
     }
     return false;
@@ -362,6 +372,7 @@ void DeviceManager::setDeviceContentTheme(const QString& id, const QString& them
     // dataChanged, which persists the device list.
     if (auto* device = findById(id)) {
         device->setContentTheme(theme);
+        persist();
     }
 }
 
@@ -447,7 +458,9 @@ void DeviceManager::addDevice(Device* device, bool select)
             const auto modelIndex = m_model.index(row);
             emit m_model.dataChanged(modelIndex, modelIndex, {});
         }
-        persist();
+        // Bound writes during redirects and bursts across many open devices.
+        // Do not restart: continuous navigation must still reach disk.
+        if (!m_persistTimer.isActive()) m_persistTimer.start();
     });
     if (select) {
         setSelectedDevice(device);
@@ -455,8 +468,9 @@ void DeviceManager::addDevice(Device* device, bool select)
     emit deviceCountChanged();
 }
 
-void DeviceManager::persist() const
+void DeviceManager::persist()
 {
+    m_persistTimer.stop();
     if (!m_settings) {
         return;
     }

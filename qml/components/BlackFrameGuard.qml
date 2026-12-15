@@ -11,6 +11,7 @@ Item {
     property bool running: false
     property int interval: 1500
     property int strikes: 0
+    property bool grabPending: false
     signal wake(int strikes)
 
     width: 0
@@ -21,9 +22,12 @@ Item {
         repeat: true
         running: root.running && root.target !== null
         onTriggered: {
-            if (!root.target || root.target.width < 4 || root.target.height < 4) return
-            root.target.grabToImage(function(result) {
-                if (!result) return
+            if (root.grabPending || !root.target || root.target.width < 4 || root.target.height < 4) return
+            var sampledTarget = root.target
+            root.grabPending = true
+            var accepted = sampledTarget.grabToImage(function(result) {
+                root.grabPending = false
+                if (!result || !root.running || root.target !== sampledTarget) return
                 if (SurfaceProbe.isBlack(result.image)) {
                     root.strikes++
                     console.log("Hesh: black surface detected, waking (" + root.strikes + ")")
@@ -32,6 +36,7 @@ Item {
                     root.strikes = 0
                 }
             }, Qt.size(12, 12))
+            if (!accepted) root.grabPending = false
         }
     }
 }

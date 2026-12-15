@@ -130,3 +130,6 @@ install(TARGETS hesh
 
 qt_add_resources(hesh automation_scripts PREFIX "/automation" BASE src/automation FILES src/automation/page.js src/automation/desktop_browser.py)
 install(PROGRAMS integrations/mcp/hesh_mcp.py DESTINATION bin RENAME hesh-mcp)
+
+qt_add_executable(hesh_device_performance tests/device_performance.cpp)
+target_link_libraries(hesh_device_performance PRIVATE hesh_core Qt6::Core)
