@@ -304,6 +304,7 @@ Window {
         anchors.topMargin: root.chromeHeight
         anchors.bottom: parent.bottom
         color: Theme.window
+        clip: true
 
         Loader {
             id: browserLoader
@@ -313,7 +314,8 @@ Window {
                 device: root.device
                 manager: root.manager
                 availableWidth: surface.width
-                availableHeight: surface.height
+                // Let width decide the scale at fractional DPI; a 1-2px vertical overflow is clipped.
+                availableHeight: root.desktopBrowser ? surface.height : surface.height + 4
                 responsiveViewport: root.desktopBrowser
                 bezel: 0
                 screenRadius: 0
